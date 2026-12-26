@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Save, GitFork, Globe, Mail, DollarSign, Briefcase, Code2, Sparkles } from 'lucide-react';
+import { Save, GitFork, Globe, Mail, DollarSign, Briefcase, Code2, Sparkles } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { resolveAssetUrl } from '../utils/assets';
 

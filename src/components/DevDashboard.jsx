@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { GitCommit, Circle, Clock, CheckCircle2, ArrowRight, ArrowLeft, Plus, X, Trash2, RotateCcw, MoreVertical, GripHorizontal } from 'lucide-react';
+import { GitCommit, Circle, Clock, CheckCircle2, Plus, X, Trash2, RotateCcw, GripHorizontal } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { DndContext, useDraggable, useDroppable, closestCorners, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';

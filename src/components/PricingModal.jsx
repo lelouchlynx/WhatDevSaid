@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Zap, Check, Sparkles, X } from 'lucide-react';
+import { Check, Sparkles, X } from 'lucide-react';
 import { resolveAssetUrl } from '../utils/assets';
 import './PricingModal.css';
 
