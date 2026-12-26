@@ -16,6 +16,7 @@ export default function Dashboard() {
   const [newProjectName, setNewProjectName] = React.useState('');
   const [showManageTeam, setShowManageTeam] = React.useState(false);
   const [inviteEmails, setInviteEmails] = React.useState('');
+  const [teamMessage, setTeamMessage] = React.useState(null);
   const [showProfileEditor, setShowProfileEditor] = React.useState(false);
   const [showPricing, setShowPricing] = React.useState(false);
 
@@ -61,6 +62,7 @@ export default function Dashboard() {
   const handleInvite = async (e) => {
     e.preventDefault();
     if (!inviteEmails.trim() || !activeProject) return;
+    setTeamMessage(null);
 
     // Parse comma-separated emails
     const emailsArray = inviteEmails.split(',').map(e => e.trim()).filter(e => e);
@@ -69,20 +71,24 @@ export default function Dashboard() {
       const result = await addProjectMember(activeProject.id, emailsArray);
       setInviteEmails('');
       if (result?.notFound?.length) {
-        alert(`No account found for: ${result.notFound.join(', ')}`);
+        setTeamMessage({ type: 'error', text: `No account found for: ${result.notFound.join(', ')}` });
+      } else if (result?.added?.length) {
+        setTeamMessage({ type: 'info', text: `Added ${result.added.length} member(s) to the project.` });
       }
       // We don't close the modal immediately so they can see the list update
     } catch (err) {
-      alert(`Failed to invite: ${err.message}`);
+      setTeamMessage({ type: 'error', text: `Failed to invite: ${err.message}` });
     }
   };
 
   const handleKick = async (userId) => {
     if (!confirm('Are you sure you want to remove this member?')) return;
+    setTeamMessage(null);
     try {
       await removeProjectMember(activeProject.id, userId);
+      setTeamMessage({ type: 'info', text: 'Member removed.' });
     } catch (err) {
-      alert(`Failed to remove: ${err.message}`);
+      setTeamMessage({ type: 'error', text: `Failed to remove: ${err.message}` });
     }
   };
 
@@ -223,13 +229,26 @@ export default function Dashboard() {
 
       {/* Manage Team Modal */}
       {showManageTeam && activeRole === 'dev' && (
-        <div className="modal-overlay" onClick={() => setShowManageTeam(false)}>
+        <div className="modal-overlay" onClick={() => { setShowManageTeam(false); setTeamMessage(null); }}>
           <div className="modal-content" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3>Team & Members</h3>
-              <button className="close-btn" onClick={() => setShowManageTeam(false)}>×</button>
+              <button className="close-btn" onClick={() => { setShowManageTeam(false); setTeamMessage(null); }}>×</button>
             </div>
             <div className="modal-body">
+              {teamMessage && (
+                <div style={{
+                  padding: 'var(--space-sm) var(--space-md)',
+                  marginBottom: 'var(--space-md)',
+                  borderRadius: 'var(--radius-sm)',
+                  fontSize: 'var(--text-xs)',
+                  color: teamMessage.type === 'error' ? 'var(--color-danger)' : 'var(--color-success)',
+                  border: `1px solid ${teamMessage.type === 'error' ? 'var(--color-danger)' : 'var(--color-success)'}`,
+                  background: teamMessage.type === 'error' ? 'oklch(58% 0.2 25 / 0.1)' : 'oklch(65% 0.18 145 / 0.1)',
+                }}>
+                  {teamMessage.text}
+                </div>
+              )}
               <div className="member-list">
                 <h4>Current Members ({projectMembers?.length || 0})</h4>
                 {projectMembers?.map?.(m => (
