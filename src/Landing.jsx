@@ -206,7 +206,7 @@ export default function Landing() {
                   Client <span className="highlight-confidence">Confidence.</span>
                 </h1>
                 <p className="hero-desc">
-                  You write technical updates. WhatDevSaid translates them automatically so you can skip the status meetings and get back to building.
+                  A simple project tracker that turns your technical updates into plain English automatically, so you can skip the status meetings and get back to building.
                 </p>
               </>
             ) : (

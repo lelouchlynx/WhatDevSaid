@@ -6,8 +6,8 @@
   <p><strong>Translate Code into Client Confidence.</strong></p>
 
   <p>
-    A dual-role project tracker that turns technical developer updates into plain-English,<br />
-    business-friendly progress reports for non-technical clients.
+    A simple project tracker with AI-translated updates that turns technical developer tasks<br />
+    into plain-English progress reports for non-technical clients.
   </p>
 
   <p>
