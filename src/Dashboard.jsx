@@ -1,0 +1,243 @@
+import React from 'react';
+import { ArrowLeft, Zap, LogOut, User, Sparkles } from 'lucide-react';
+import { useNavigate, Navigate } from 'react-router-dom';
+import { useAppContext } from './context/AppContext';
+import DevDashboard from './components/DevDashboard';
+import ClientDashboard from './components/ClientDashboard';
+import DevProfileEditor from './components/DevProfileEditor';
+import PricingModal from './components/PricingModal';
+import './Dashboard.css';
+
+export default function Dashboard() {
+  const navigate = useNavigate();
+  const { user, activeRole, logout, projects, activeProject, projectMembers, selectProject, createProject, addProjectMember, removeProjectMember } = useAppContext();
+  const [showNewProject, setShowNewProject] = React.useState(false);
+  const [newProjectName, setNewProjectName] = React.useState('');
+  const [showManageTeam, setShowManageTeam] = React.useState(false);
+  const [inviteEmails, setInviteEmails] = React.useState('');
+  const [showProfileEditor, setShowProfileEditor] = React.useState(false);
+  const [showPricing, setShowPricing] = React.useState(false);
+
+  // If no user is authenticated, redirect to landing
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  const handleCreateProject = async (e) => {
+    e.preventDefault();
+    if (!newProjectName.trim()) return;
+    try {
+      await createProject(newProjectName);
+      setNewProjectName('');
+      setShowNewProject(false);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleInvite = async (e) => {
+    e.preventDefault();
+    if (!inviteEmails.trim() || !activeProject) return;
+
+    // Parse comma-separated emails
+    const emailsArray = inviteEmails.split(',').map(e => e.trim()).filter(e => e);
+
+    try {
+      const result = await addProjectMember(activeProject.id, emailsArray);
+      setInviteEmails('');
+      if (result?.notFound?.length) {
+        alert(`No account found for: ${result.notFound.join(', ')}`);
+      }
+      // We don't close the modal immediately so they can see the list update
+    } catch (err) {
+      alert(`Failed to invite: ${err.message}`);
+    }
+  };
+
+  const handleKick = async (userId) => {
+    if (!confirm('Are you sure you want to remove this member?')) return;
+    try {
+      await removeProjectMember(activeProject.id, userId);
+    } catch (err) {
+      alert(`Failed to remove: ${err.message}`);
+    }
+  };
+
+  return (
+    <div className={`dashboard-container role-${activeRole}`}>
+      {/* Header */}
+      <header className="dash-header">
+        <div className="header-left">
+          <button className="back-btn" onClick={handleLogout} title="Back to Home">
+            <ArrowLeft size={16} />
+          </button>
+          <div className="logo" style={{ marginRight: 'var(--space-2xl)' }}>
+            <img src="/logofinal.png" alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '36px', width: 'auto' }} /> WhatDevSaid
+          </div>
+
+          {/* Project Selector */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)', position: 'relative' }}>
+            <select
+              value={activeProject?.id || ''}
+              onChange={(e) => {
+                const p = projects.find(proj => proj.id === parseInt(e.target.value));
+                if (p) selectProject(p);
+              }}
+              style={{
+                padding: 'var(--space-sm) var(--space-md)',
+                borderRadius: 'var(--radius-md)',
+                background: activeRole === 'dev' ? 'var(--dev-surface-raised)' : 'var(--client-surface-raised)',
+                color: activeRole === 'dev' ? 'var(--dev-text)' : 'var(--client-text)',
+                border: `1px solid ${activeRole === 'dev' ? 'var(--dev-border)' : 'var(--client-border)'}`,
+                outline: 'none',
+                fontSize: 'var(--text-sm)',
+                fontFamily: 'var(--font-body)'
+              }}
+            >
+              {projects.length === 0 ? (
+                <option value="">No Projects Found...</option>
+              ) : (
+                projects.map(p => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))
+              )}
+            </select>
+
+            {/* Project Creation is Dev Only */}
+            {activeRole === 'dev' && (
+              <button
+                className="btn-secondary btn-sm"
+                onClick={() => setShowNewProject(!showNewProject)}
+                style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                title="Create New Project"
+              >
+                +
+              </button>
+            )}
+
+            {showNewProject && activeRole === 'dev' && (
+              <div style={{
+                position: 'absolute', top: '120%', left: '0',
+                background: 'var(--dev-surface)', padding: 'var(--space-lg)',
+                border: '1px solid var(--dev-border)', borderRadius: 'var(--radius-md)',
+                zIndex: 100, boxShadow: 'var(--shadow-md)', width: '280px'
+              }}>
+                <form onSubmit={handleCreateProject} style={{ display: 'flex', gap: 'var(--space-sm)', flexDirection: 'column' }}>
+                  <label style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--dev-text-secondary)' }}>Create New Project</label>
+                  <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+                    <input type="text" value={newProjectName} onChange={e => setNewProjectName(e.target.value)} placeholder="Project Name" autoFocus style={{
+                      flex: 1, padding: 'var(--space-sm)', borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--dev-border)', background: 'var(--dev-bg)',
+                      color: 'var(--dev-text)', fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)'
+                    }} />
+                    <button type="submit" className="btn-primary btn-sm">Create</button>
+                  </div>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xl)' }}>
+          {activeRole === 'dev' && activeProject && (
+            <button className="btn-secondary btn-sm" onClick={() => setShowManageTeam(true)}>
+              Manage Team
+            </button>
+          )}
+
+          {activeRole === 'dev' && (
+            <button className="btn-secondary btn-sm profile-header-btn" onClick={() => setShowProfileEditor(true)}>
+              <User size={14} /> My Profile
+            </button>
+          )}
+
+          {activeRole === 'dev' && (
+            <button className="btn-primary btn-sm" onClick={() => setShowPricing(true)} style={{ gap: 'var(--space-xs)' }}>
+              <Sparkles size={13} /> Upgrade Plan
+            </button>
+          )}
+
+          <span className="member-role" style={{
+            background: activeRole === 'dev' ? 'oklch(60% 0.16 250 / 0.1)' : 'oklch(60% 0.12 240 / 0.1)',
+            color: activeRole === 'dev' ? 'var(--color-brand)' : 'var(--color-info)',
+            padding: '2px 8px', borderRadius: 'var(--radius-sm)',
+            fontSize: 'var(--text-xs)', fontWeight: 600
+          }}>
+            {activeRole === 'dev' ? 'Developer' : 'Client'}
+          </span>
+
+          <span className="user-name" style={{ fontWeight: 500, fontSize: 'var(--text-sm)' }}>{user.name}</span>
+          <button className="back-btn" onClick={handleLogout}>
+            <LogOut size={14} /> Sign Out
+          </button>
+        </div>
+      </header>
+
+      {/* Render based on authenticated role */}
+      <div className="active-view-container">
+        {activeRole === 'dev' ? <DevDashboard /> : <ClientDashboard />}
+      </div>
+
+      {/* Manage Team Modal */}
+      {showManageTeam && activeRole === 'dev' && (
+        <div className="modal-overlay" onClick={() => setShowManageTeam(false)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Team & Members</h3>
+              <button className="close-btn" onClick={() => setShowManageTeam(false)}>×</button>
+            </div>
+            <div className="modal-body">
+              <div className="member-list">
+                <h4>Current Members ({projectMembers?.length || 0})</h4>
+                {projectMembers?.map?.(m => (
+                  <div key={m.id} className="member-item">
+                    <div className="member-info">
+                      <span className="member-name">{m.name}</span>
+                      <span className="member-email">{m.email}</span>
+                      <span className={`member-role ${m.role === 'dev' ? 'role-dev' : 'role-client'}`}>
+                        {m.role === 'dev' ? 'Dev/Owner' : 'Client'}
+                      </span>
+                    </div>
+                    {/* Don't allow kicking the owner, assumed to be the current dev or the first dev */}
+                    {activeProject.created_by !== m.id && (
+                      <button className="btn-danger btn-sm" onClick={() => handleKick(m.id)}>
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="invite-section">
+                <h4>Invite New Members</h4>
+                <form onSubmit={handleInvite} className="invite-form">
+                  <input
+                    type="text"
+                    value={inviteEmails}
+                    onChange={e => setInviteEmails(e.target.value)}
+                    placeholder="Enter emails separated by comma"
+                    autoFocus
+                  />
+                  <button type="submit" className="btn-primary">Invite</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dev Profile Editor Modal */}
+      {showProfileEditor && activeRole === 'dev' && (
+        <DevProfileEditor onClose={() => setShowProfileEditor(false)} />
+      )}
+
+      {/* Pricing Modal */}
+      <PricingModal isOpen={showPricing} onClose={() => setShowPricing(false)} />
+    </div>
+  );
+}

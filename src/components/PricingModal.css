@@ -1,0 +1,409 @@
+/* ═══════════════════════════════════════════════════════
+   Pricing Modal — Impeccable Edition
+   OKLCH color, 4pt spacing, sharp corners on landing,
+   Figtree / Space Grotesk typography
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Overlay ──────────────────────────────────────────── */
+.pricing-overlay {
+  position: fixed;
+  inset: 0;
+  background: oklch(14% 0 0 / 0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 300;
+  animation: pricingFadeIn var(--duration-fast) var(--ease-out-expo);
+}
+
+@keyframes pricingFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Modal Container ──────────────────────────────────── */
+.pricing-modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  padding: var(--space-2xl);
+  box-shadow: 0 8px 32px oklch(0% 0 0 / 0.25);
+  animation: pricingSlideUp var(--duration-normal) var(--ease-out-expo);
+}
+
+/* Landing page context — dark surface, sharp corners */
+.landing-page .pricing-modal {
+  background: var(--client-surface);
+  border: 1px solid var(--client-border);
+  color: var(--client-text);
+  border-radius: 0;
+}
+
+/* Dashboard context — adapts to role */
+.dashboard-container.role-dev .pricing-modal {
+  background: var(--dev-surface);
+  border: 1px solid var(--dev-border);
+  color: var(--dev-text);
+}
+
+.dashboard-container.role-client .pricing-modal {
+  background: var(--client-surface);
+  border: 1px solid var(--client-border);
+  color: var(--client-text);
+}
+
+@keyframes pricingSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Close Button ─────────────────────────────────────── */
+.pricing-close-btn {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--client-text-muted);
+  transition: all var(--duration-fast) var(--ease-out-quart);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.pricing-close-btn:hover {
+  background: oklch(99% 0 0 / 0.06);
+  color: var(--client-text);
+}
+
+.dashboard-container.role-dev .pricing-close-btn:hover {
+  background: oklch(99% 0 0 / 0.06);
+  color: var(--dev-text);
+}
+
+/* ── Header ───────────────────────────────────────────── */
+.pricing-modal-header {
+  margin-bottom: var(--space-xl);
+}
+
+.pricing-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+.pricing-title-icon {
+  color: var(--color-brand);
+}
+
+.pricing-modal-header h2 {
+  font-family: 'Space Grotesk', var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: inherit;
+  margin: 0;
+}
+
+.pricing-subtitle {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.landing-page .pricing-subtitle {
+  color: var(--client-text-secondary);
+}
+
+.dashboard-container.role-dev .pricing-subtitle {
+  color: var(--dev-text-muted);
+}
+
+.dashboard-container.role-client .pricing-subtitle {
+  color: var(--client-text-secondary);
+}
+
+/* ── Plan Cards ───────────────────────────────────────── */
+.pricing-plans {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+.pricing-plan-card {
+  position: relative;
+  padding: var(--space-xl);
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out-quart);
+  text-align: left;
+  background: none;
+  width: 100%;
+  font-family: var(--font-body);
+}
+
+/* Landing context */
+.landing-page .pricing-plan-card {
+  border-color: var(--client-border);
+  color: var(--client-text);
+  border-radius: 0;
+}
+
+.landing-page .pricing-plan-card:hover {
+  border-color: oklch(99% 0 0 / 0.15);
+}
+
+.landing-page .pricing-plan-card.selected {
+  border-color: var(--color-brand);
+  background: oklch(16% 0.02 160 / 0.3);
+}
+
+/* Dashboard dev context */
+.dashboard-container.role-dev .pricing-plan-card {
+  border-color: var(--dev-border);
+  color: var(--dev-text);
+}
+
+.dashboard-container.role-dev .pricing-plan-card:hover {
+  border-color: oklch(40% 0 0);
+}
+
+.dashboard-container.role-dev .pricing-plan-card.selected {
+  border-color: var(--color-brand);
+  background: oklch(60% 0.16 250 / 0.06);
+}
+
+/* Dashboard client context */
+.dashboard-container.role-client .pricing-plan-card {
+  border-color: var(--client-border);
+  color: var(--client-text);
+}
+
+.dashboard-container.role-client .pricing-plan-card:hover {
+  border-color: oklch(80% 0 0);
+}
+
+.dashboard-container.role-client .pricing-plan-card.selected {
+  border-color: var(--color-brand);
+  background: oklch(60% 0.16 250 / 0.04);
+}
+
+/* ── Selected badge (top-right dot) ───────────────────── */
+.pricing-selected-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: oklch(100% 0 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pricingPopIn var(--duration-fast) var(--ease-out-expo);
+}
+
+@keyframes pricingPopIn {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+/* ── Recommended tag ──────────────────────────────────── */
+.pricing-rec-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-brand);
+  margin-bottom: var(--space-md);
+}
+
+/* ── Plan top row (info + price) ──────────────────────── */
+.pricing-plan-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.pricing-plan-info h3 {
+  font-family: 'Space Grotesk', var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-xs) 0;
+  color: inherit;
+}
+
+.pricing-plan-info p {
+  font-size: var(--text-sm);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.landing-page .pricing-plan-info p {
+  color: var(--client-text-secondary);
+}
+
+.dashboard-container.role-dev .pricing-plan-info p {
+  color: var(--dev-text-muted);
+}
+
+.dashboard-container.role-client .pricing-plan-info p {
+  color: var(--client-text-muted);
+}
+
+/* ── Price ─────────────────────────────────────────────── */
+.pricing-plan-price {
+  display: flex;
+  align-items: baseline;
+  flex-shrink: 0;
+}
+
+.pricing-amount {
+  font-family: 'Space Grotesk', var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: inherit;
+}
+
+.pricing-period {
+  font-size: var(--text-sm);
+  margin-left: 2px;
+}
+
+.landing-page .pricing-period {
+  color: var(--client-text-muted);
+}
+
+.dashboard-container.role-dev .pricing-period {
+  color: var(--dev-text-muted);
+}
+
+.dashboard-container.role-client .pricing-period {
+  color: var(--client-text-muted);
+}
+
+/* ── Feature List ─────────────────────────────────────── */
+.pricing-features {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-lg) 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.pricing-features li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-sm);
+}
+
+.landing-page .pricing-features li {
+  color: var(--client-text-secondary);
+}
+
+.dashboard-container.role-dev .pricing-features li {
+  color: var(--dev-text-secondary);
+}
+
+.dashboard-container.role-client .pricing-features li {
+  color: var(--client-text-secondary);
+}
+
+.pricing-check-icon {
+  color: var(--color-brand);
+  flex-shrink: 0;
+}
+
+/* ── Footer ───────────────────────────────────────────── */
+.pricing-modal-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.pricing-confirm-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.landing-page .pricing-confirm-btn {
+  border-radius: 0;
+}
+
+.pricing-cancel-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-family: var(--font-body);
+  text-align: center;
+  transition: color var(--duration-fast) var(--ease-out-quart);
+}
+
+.landing-page .pricing-cancel-btn {
+  color: var(--client-text-muted);
+}
+
+.landing-page .pricing-cancel-btn:hover {
+  color: var(--client-text);
+}
+
+.dashboard-container.role-dev .pricing-cancel-btn {
+  color: var(--dev-text-muted);
+}
+
+.dashboard-container.role-dev .pricing-cancel-btn:hover {
+  color: var(--dev-text);
+}
+
+.dashboard-container.role-client .pricing-cancel-btn {
+  color: var(--client-text-muted);
+}
+
+.dashboard-container.role-client .pricing-cancel-btn:hover {
+  color: var(--client-text);
+}
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 480px) {
+  .pricing-modal {
+    margin: var(--space-lg);
+    max-width: calc(100vw - var(--space-2xl));
+    padding: var(--space-xl);
+  }
+
+  .pricing-plan-top {
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+}
