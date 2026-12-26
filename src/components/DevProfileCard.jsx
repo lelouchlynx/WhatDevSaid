@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, GitFork, Globe, Mail, DollarSign, Briefcase, Code2, ExternalLink } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { resolveAssetUrl } from '../utils/assets';
 
 const AVAILABILITY_MAP = {
   available: { label: 'Available', color: 'var(--color-success)', bg: 'oklch(65% 0.18 145 / 0.12)' },
@@ -70,7 +71,7 @@ export default function DevProfileCard({ userId, onClose }) {
             {/* Hero Section */}
             <div className="profile-card-hero">
               <div className="profile-card-avatar">
-                <img src={profile.avatar_url || '/dev-avatar.png'} alt={profile.name} />
+                <img src={resolveAssetUrl(profile.avatar_url, '/dev-avatar.png')} alt={profile.name} />
                 <span
                   className="availability-dot availability-dot-lg"
                   style={{ background: availability.color }}

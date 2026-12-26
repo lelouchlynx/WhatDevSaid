@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   Dashboard — Impeccable Edition
+   Dashboard
    Tinted dark/light, no border-left accents,
    clean task cards, fixed rem type
    ═══════════════════════════════════════════════════════ */
@@ -99,13 +99,15 @@
 
 /* ── Header ───────────────────────────────────────────── */
 .dash-header {
-  height: 56px;
+  min-height: 56px;
   background: var(--client-surface);
   border-bottom: 1px solid var(--client-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 var(--space-xl);
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-xl);
   z-index: 10;
   transition: all var(--duration-normal) var(--ease-out-quart);
 }
@@ -904,8 +906,6 @@
   border-color: var(--color-info);
   box-shadow: 0 0 0 2px oklch(60% 0.12 240 / 0.1);
 }
-
- 
 
 /* %% Task Menu Dropdown %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 .task-header-row {

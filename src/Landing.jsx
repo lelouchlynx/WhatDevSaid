@@ -3,11 +3,12 @@ import { ArrowRight, Code2, Users, Zap, CheckCircle2, LogIn, AlertCircle, Sparkl
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAppContext } from './context/AppContext';
 import PricingModal from './components/PricingModal';
+import { resolveAssetUrl } from './utils/assets';
 import './Landing.css';
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { login, register, user, error, setError, loading } = useAppContext();
+  const { login, register, user, error, setError, loading, isDemoMode } = useAppContext();
   const [showLogin, setShowLogin] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [name, setName] = useState('');
@@ -55,7 +56,7 @@ export default function Landing() {
       <nav className="landing-nav">
         <div className="nav-content container">
           <div className="logo">
-            <img src="/logofinal.png" alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '48px', width: 'auto' }} />
+            <img src={resolveAssetUrl('/logofinal.png')} alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '48px', width: 'auto' }} />
             <span>WhatDevSaid</span>
           </div>
           <div className="nav-links">
@@ -165,6 +166,11 @@ export default function Landing() {
                     </div>
                   </button>
                 </div>
+                {isDemoMode && (
+                  <p className="demo-mode-note">
+                    Interactive browser demo — changes save locally in your browser.
+                  </p>
+                )}
               </>
             )}
           </div>
@@ -403,7 +409,7 @@ export default function Landing() {
       <footer className="landing-footer">
         <div className="container flex-footer">
           <div className="logo">
-            <img src="/logofinal.png" alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '36px', width: 'auto' }} />
+            <img src={resolveAssetUrl('/logofinal.png')} alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '36px', width: 'auto' }} />
             <span>WhatDevSaid</span>
           </div>
           <p className="copyright">&copy; 2026 WhatDevSaid. Built for autonomous development.</p>

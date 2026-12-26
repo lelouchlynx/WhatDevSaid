@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Save, GitFork, Globe, Mail, DollarSign, Briefcase, Code2, Sparkles } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { resolveAssetUrl } from '../utils/assets';
 
 const AVAILABILITY_OPTIONS = [
   { value: 'available', label: 'Available', color: 'var(--color-success)' },
@@ -100,7 +101,7 @@ export default function DevProfileEditor({ onClose }) {
           {/* Avatar & Name Section */}
           <div className="profile-identity">
             <div className="profile-avatar-lg">
-              <img src={form.avatar_url || '/dev-avatar.png'} alt="Avatar" />
+              <img src={resolveAssetUrl(form.avatar_url, '/dev-avatar.png')} alt="Avatar" />
               <span
                 className="availability-dot"
                 style={{ background: currentAvailability?.color }}

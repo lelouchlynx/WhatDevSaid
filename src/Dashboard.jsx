@@ -1,16 +1,17 @@
 import React from 'react';
-import { ArrowLeft, Zap, LogOut, User, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, RotateCcw, LogOut, User, Sparkles } from 'lucide-react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAppContext } from './context/AppContext';
 import DevDashboard from './components/DevDashboard';
 import ClientDashboard from './components/ClientDashboard';
 import DevProfileEditor from './components/DevProfileEditor';
 import PricingModal from './components/PricingModal';
+import { resolveAssetUrl } from './utils/assets';
 import './Dashboard.css';
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user, activeRole, logout, projects, activeProject, projectMembers, selectProject, createProject, addProjectMember, removeProjectMember } = useAppContext();
+  const { user, activeRole, logout, projects, activeProject, projectMembers, selectProject, createProject, addProjectMember, removeProjectMember, isDemoMode, switchDemoRole, resetDemo } = useAppContext();
   const [showNewProject, setShowNewProject] = React.useState(false);
   const [newProjectName, setNewProjectName] = React.useState('');
   const [showManageTeam, setShowManageTeam] = React.useState(false);
@@ -26,6 +27,23 @@ export default function Dashboard() {
   const handleLogout = () => {
     logout();
     navigate('/');
+  };
+
+  const handleSwitchDemoRole = async () => {
+    setShowNewProject(false);
+    setShowManageTeam(false);
+    setShowProfileEditor(false);
+    setShowPricing(false);
+    await switchDemoRole();
+  };
+
+  const handleResetDemo = async () => {
+    if (!confirm('Reset demo data back to its initial state?')) return;
+    setShowNewProject(false);
+    setShowManageTeam(false);
+    setShowProfileEditor(false);
+    setShowPricing(false);
+    await resetDemo();
   };
 
   const handleCreateProject = async (e) => {
@@ -77,7 +95,7 @@ export default function Dashboard() {
             <ArrowLeft size={16} />
           </button>
           <div className="logo" style={{ marginRight: 'var(--space-2xl)' }}>
-            <img src="/logofinal.png" alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '36px', width: 'auto' }} /> WhatDevSaid
+            <img src={resolveAssetUrl('/logofinal.png')} alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '36px', width: 'auto' }} /> WhatDevSaid
           </div>
 
           {/* Project Selector */}
@@ -143,7 +161,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xl)' }}>
+        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)', flexWrap: 'wrap' }}>
           {activeRole === 'dev' && activeProject && (
             <button className="btn-secondary btn-sm" onClick={() => setShowManageTeam(true)}>
               Manage Team
@@ -160,6 +178,26 @@ export default function Dashboard() {
             <button className="btn-primary btn-sm" onClick={() => setShowPricing(true)} style={{ gap: 'var(--space-xs)' }}>
               <Sparkles size={13} /> Upgrade Plan
             </button>
+          )}
+
+          {isDemoMode && (
+            <>
+              <button
+                className="btn-secondary btn-sm"
+                onClick={handleSwitchDemoRole}
+                title={`Switch to ${activeRole === 'dev' ? 'Client' : 'Developer'} demo account`}
+              >
+                <ArrowLeftRight size={13} /> {activeRole === 'dev' ? 'Client View' : 'Dev View'}
+              </button>
+              <button
+                className="back-btn"
+                onClick={handleResetDemo}
+                title="Reset demo data"
+                aria-label="Reset demo data"
+              >
+                <RotateCcw size={14} />
+              </button>
+            </>
           )}
 
           <span className="member-role" style={{

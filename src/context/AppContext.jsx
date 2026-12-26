@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import { IS_DEMO_MODE, demoApiFetch, resetDemoData } from '../demo/demoApi';
 
 const AppContext = createContext();
 
@@ -10,7 +11,13 @@ export function useAppContext() {
 const API_BASE = '/api';
 
 function getStoredToken() {
-  return localStorage.getItem('wds_token');
+  const stored = localStorage.getItem('wds_token');
+  if (IS_DEMO_MODE && stored && !stored.startsWith('demo.')) {
+    localStorage.removeItem('wds_token');
+    localStorage.removeItem('wds_user');
+    return null;
+  }
+  return stored;
 }
 
 function getStoredUser() {
@@ -67,6 +74,17 @@ export const AppProvider = ({ children }) => {
 
   // Helper for authenticated requests
   const apiFetch = useCallback(async (endpoint, options = {}) => {
+    if (IS_DEMO_MODE) {
+      try {
+        return await demoApiFetch(endpoint, options, token);
+      } catch (err) {
+        if ((err.status === 401 || err.status === 403) && token && endpoint !== '/auth/login' && endpoint !== '/auth/register' && /token/i.test(err.message || '')) {
+          logout();
+        }
+        throw err;
+      }
+    }
+
     const headers = { 'Content-Type': 'application/json', ...options.headers };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -366,8 +384,68 @@ export const AppProvider = ({ children }) => {
     }
   }, [activeProject, fetchTasks, fetchTimeline, fetchProjectMembers]);
 
+  const switchDemoRole = useCallback(async () => {
+    if (!IS_DEMO_MODE) return;
+    const targetRole = user?.role === 'dev' ? 'client' : 'dev';
+    const email = targetRole === 'dev' ? 'dev@whatdevsaid.io' : 'client@whatdevsaid.io';
+    const password = targetRole === 'dev' ? 'dev123' : 'client123';
+    setError(null);
+    setLoading(true);
+    try {
+      const data = await demoApiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setActiveProject(null);
+      setTasks([]);
+      setTimelineEvents([]);
+      setProjectMembers([]);
+      setDevProfile(null);
+      setToken(data.token);
+      setUser(data.user);
+      localStorage.setItem('wds_token', data.token);
+      localStorage.setItem('wds_user', JSON.stringify(data.user));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.role, setTasks]);
+
+  const resetDemo = useCallback(async () => {
+    if (!IS_DEMO_MODE) return;
+    resetDemoData();
+    const targetRole = user?.role === 'client' ? 'client' : 'dev';
+    const email = targetRole === 'dev' ? 'dev@whatdevsaid.io' : 'client@whatdevsaid.io';
+    const password = targetRole === 'dev' ? 'dev123' : 'client123';
+    setError(null);
+    setLoading(true);
+    try {
+      const data = await demoApiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setActiveProject(null);
+      setTasks([]);
+      setTimelineEvents([]);
+      setProjectMembers([]);
+      setDevProfile(null);
+      setToken(data.token);
+      setUser(data.user);
+      localStorage.setItem('wds_token', data.token);
+      localStorage.setItem('wds_user', JSON.stringify(data.user));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.role, setTasks]);
+
   return (
     <AppContext.Provider value={{
+      isDemoMode: IS_DEMO_MODE,
+      switchDemoRole,
+      resetDemo,
       // Auth
       user,
       token,

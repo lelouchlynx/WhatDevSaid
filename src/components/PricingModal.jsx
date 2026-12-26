@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Zap, Check, Sparkles, X } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/assets';
 import './PricingModal.css';
 
 const plans = [
@@ -50,7 +51,7 @@ export default function PricingModal({ isOpen, onClose }) {
         {/* Header */}
         <div className="pricing-modal-header">
           <div className="pricing-title-row">
-            <img src="/logofinal.png" alt="WhatDevSaid Logo" className="pricing-title-icon" style={{ height: '48px', width: 'auto' }} />
+            <img src={resolveAssetUrl('/logofinal.png')} alt="WhatDevSaid Logo" className="pricing-title-icon" style={{ height: '48px', width: 'auto' }} />
             <h2>Choose Your Plan</h2>
           </div>
           <p className="pricing-subtitle">

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   Landing Page — Impeccable Edition
+   Landing Page
    Utilitarian, asymmetric, no glassmorphism, no glow
    ═══════════════════════════════════════════════════════ */
 
@@ -699,6 +699,13 @@
 
 .dev-demo svg { color: var(--color-brand); }
 .client-demo svg { color: var(--color-info); }
+
+.demo-mode-note {
+  margin-top: var(--space-md);
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--client-text-muted);
+}
 
 /* ── Create Task Form ─────────────────────────────────── */
 .create-task-form {
