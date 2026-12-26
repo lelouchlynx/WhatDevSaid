@@ -236,7 +236,7 @@ export default function Landing() {
                 <div className="avatar a2"></div>
                 <div className="avatar a3"></div>
               </div>
-              <p>Used by 1,000+ freelance developers</p>
+              <p>Built for freelance devs and their clients</p>
             </div>
           </div>
 
