@@ -48,6 +48,12 @@ Developers speak in commits, middleware, and auth flows. Clients care whether th
 
 ---
 
+## Background
+
+Originally built in **May 2026** as a university project for *IT Professional Communication* at **Siam University** (Group *The Urban*). Now maintained as a personal side project / demo.
+
+---
+
 ## Screenshots
 
 <table>
@@ -195,12 +201,6 @@ WhatDevSaid/
 ├── .env.example
 └── vite.config.js
 ```
-
----
-
-## Background
-
-Originally built in **May 2026** as a university project for *IT Professional Communication* at **Siam University** (Group *The Urban*). Now maintained as a standalone portfolio side project.
 
 <div align="center">
   <sub>Built with React, Vite, Express, SQLite, and Groq · <a href="https://lelouchlynx.github.io/WhatDevSaid/">Live Demo</a></sub>
