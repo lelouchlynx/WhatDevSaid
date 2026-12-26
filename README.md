@@ -17,6 +17,7 @@
     <img src="https://img.shields.io/badge/Express-5-111827?style=for-the-badge&logo=express&logoColor=white" alt="Express 5" />
     <img src="https://img.shields.io/badge/SQLite-better--sqlite3-0f172a?style=for-the-badge&logo=sqlite&logoColor=38bdf8" alt="SQLite" />
     <img src="https://img.shields.io/badge/AI-Groq_API-f55036?style=for-the-badge" alt="Groq AI" />
+    <img src="https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge" alt="MIT License" />
   </p>
 
   <p>
@@ -201,6 +202,10 @@ WhatDevSaid/
 ├── .env.example
 └── vite.config.js
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 lelouchlynx
 
 <div align="center">
   <sub>Built with React, Vite, Express, SQLite, and Groq · <a href="https://lelouchlynx.github.io/WhatDevSaid/">Live Demo</a></sub>
