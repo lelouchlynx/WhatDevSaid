@@ -10,6 +10,11 @@ const RULES = [
     action: 'Fixed a loading issue that could cause the screen to stall or become unresponsive',
   },
   {
+    match: ['redis', 'cache', 'caching', 'database', 'sql', 'sqlite', 'postgres', 'query', 'index', 'latency', 'performance', 'speed'],
+    title: 'Speed Optimization',
+    action: 'Optimized how the platform handles data behind the scenes so pages load noticeably faster',
+  },
+  {
     match: ['auth', 'jwt', 'login', 'logout', 'session', 'oauth', 'password', 'token', 'signup'],
     title: 'Login Security Update',
     action: 'Upgraded security and user login reliability so signing in stays fast and safe',
@@ -18,11 +23,6 @@ const RULES = [
     match: ['stripe', 'payment', 'checkout', 'billing', 'invoice', 'subscription', 'charge'],
     title: 'Checkout Experience Update',
     action: 'Enhanced the billing and checkout experience to keep payments smooth and reliable',
-  },
-  {
-    match: ['redis', 'cache', 'caching', 'database', 'sql', 'sqlite', 'postgres', 'query', 'index', 'latency', 'performance', 'speed'],
-    title: 'Speed Optimization',
-    action: 'Optimized how the platform handles data behind the scenes so pages load noticeably faster',
   },
   {
     match: ['ui', 'ux', 'css', 'design', 'layout', 'responsive', 'mobile', 'theme', 'dark mode', 'frontend', 'accessibility', 'a11y'],
