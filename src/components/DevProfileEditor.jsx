@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Save, GitFork, Globe, Mail, DollarSign, Briefcase, Code2, Sparkles } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { resolveAssetUrl } from '../utils/assets';
@@ -9,48 +9,48 @@ const AVAILABILITY_OPTIONS = [
   { value: 'unavailable', label: 'Unavailable', color: 'var(--color-danger)' },
 ];
 
+function buildFormFromProfile(devProfile) {
+  if (!devProfile) {
+    return {
+      headline: '',
+      bio: '',
+      skills: [],
+      hourly_rate: '',
+      availability: 'available',
+      github_url: '',
+      portfolio_url: '',
+      contact_email: '',
+      avatar_url: '/dev-avatar.png',
+    };
+  }
+  let skills = [];
+  try {
+    const parsed = typeof devProfile.skills === 'string'
+      ? JSON.parse(devProfile.skills)
+      : devProfile.skills || [];
+    skills = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    skills = [];
+  }
+  return {
+    headline: devProfile.headline || '',
+    bio: devProfile.bio || '',
+    skills,
+    hourly_rate: devProfile.hourly_rate || '',
+    availability: devProfile.availability || 'available',
+    github_url: devProfile.github_url || '',
+    portfolio_url: devProfile.portfolio_url || '',
+    contact_email: devProfile.contact_email || devProfile.email || '',
+    avatar_url: devProfile.avatar_url || '/dev-avatar.png',
+  };
+}
+
 export default function DevProfileEditor({ onClose }) {
   const { devProfile, updateDevProfile, user } = useAppContext();
-  const [form, setForm] = useState({
-    headline: '',
-    bio: '',
-    skills: [],
-    hourly_rate: '',
-    availability: 'available',
-    github_url: '',
-    portfolio_url: '',
-    contact_email: '',
-    avatar_url: '/dev-avatar.png',
-  });
+  const [form, setForm] = useState(() => buildFormFromProfile(devProfile));
   const [skillInput, setSkillInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-
-  // Load existing profile into form
-  useEffect(() => {
-    if (devProfile) {
-      let skills = [];
-      try {
-        const parsed = typeof devProfile.skills === 'string'
-          ? JSON.parse(devProfile.skills)
-          : devProfile.skills || [];
-        skills = Array.isArray(parsed) ? parsed : [];
-      } catch {
-        skills = [];
-      }
-      setForm({
-        headline: devProfile.headline || '',
-        bio: devProfile.bio || '',
-        skills,
-        hourly_rate: devProfile.hourly_rate || '',
-        availability: devProfile.availability || 'available',
-        github_url: devProfile.github_url || '',
-        portfolio_url: devProfile.portfolio_url || '',
-        contact_email: devProfile.contact_email || devProfile.email || '',
-        avatar_url: devProfile.avatar_url || '/dev-avatar.png',
-      });
-    }
-  }, [devProfile]);
 
   const handleChange = (field, value) => {
     setForm(prev => ({ ...prev, [field]: value }));
