@@ -71,7 +71,7 @@ Originally built in **May 2026** as a university project for *IT Professional Co
     <th>Client Progress Timeline (Light Theme)</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/dev-kanban.png" alt="Developer Kanban board with To Do, In Progress, and Done columns" width="100%" /></td>
+    <td><img src="docs/screenshots/dev-kanban.jpg" alt="Developer Kanban board with To Do, In Progress, and Done columns" width="100%" /></td>
     <td><img src="docs/screenshots/client-timeline.png" alt="Client progress timeline with project health metrics" width="100%" /></td>
   </tr>
 </table>
