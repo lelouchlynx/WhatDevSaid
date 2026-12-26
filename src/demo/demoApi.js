@@ -203,13 +203,18 @@ function makeToken(user) {
     role: user.role,
     name: user.name,
   });
-  return `demo.${btoa(unescape(encodeURIComponent(payload)))}`;
+  const bytes = new TextEncoder().encode(payload);
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return `demo.${btoa(binary)}`;
 }
 
 function parseToken(token) {
   if (!token || !token.startsWith('demo.')) return null;
   try {
-    const json = decodeURIComponent(escape(atob(token.slice(5))));
+    const binary = atob(token.slice(5));
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
     return JSON.parse(json);
   } catch {
     return null;
