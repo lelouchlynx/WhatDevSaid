@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, ArrowLeftRight, RotateCcw, LogOut, User, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { ArrowLeft, ArrowLeftRight, RotateCcw, LogOut, User, Sparkles, Menu, X } from 'lucide-react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAppContext } from './context/AppContext';
 import DevDashboard from './components/DevDashboard';
@@ -19,6 +19,26 @@ export default function Dashboard() {
   const [teamMessage, setTeamMessage] = React.useState(null);
   const [showProfileEditor, setShowProfileEditor] = React.useState(false);
   const [showPricing, setShowPricing] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const handleClickOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [mobileMenuOpen]);
 
   // If no user is authenticated, redirect to landing
   if (!user) {
@@ -26,11 +46,13 @@ export default function Dashboard() {
   }
 
   const handleLogout = () => {
+    setMobileMenuOpen(false);
     logout();
     navigate('/');
   };
 
   const handleSwitchDemoRole = async () => {
+    setMobileMenuOpen(false);
     setShowNewProject(false);
     setShowManageTeam(false);
     setShowProfileEditor(false);
@@ -39,6 +61,7 @@ export default function Dashboard() {
   };
 
   const handleResetDemo = async () => {
+    setMobileMenuOpen(false);
     if (!confirm('Reset demo data back to its initial state?')) return;
     setShowNewProject(false);
     setShowManageTeam(false);
@@ -95,22 +118,38 @@ export default function Dashboard() {
   return (
     <div className={`dashboard-container role-${activeRole}`}>
       {/* Header */}
-      <header className="dash-header">
+      <header className="dash-header" ref={headerRef}>
         <div className="header-left">
           <button className="back-btn" onClick={handleLogout} title="Back to Home">
             <ArrowLeft size={16} />
           </button>
-          <div className="logo" style={{ marginRight: 'var(--space-2xl)' }}>
+          <div className="logo">
             <img src={resolveAssetUrl('/logofinal.png')} alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '36px', width: 'auto' }} /> WhatDevSaid
           </div>
+        </div>
 
+        <button
+          type="button"
+          className="dash-menu-btn"
+          onClick={() => setMobileMenuOpen(prev => !prev)}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="dashboard-header-menu"
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+        >
+          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+
+        <div id="dashboard-header-menu" className={`dash-menu-panel ${mobileMenuOpen ? 'open' : ''}`}>
           {/* Project Selector */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)', position: 'relative' }}>
+          <div className="header-project">
             <select
               value={activeProject?.id || ''}
               onChange={(e) => {
                 const p = projects.find(proj => proj.id === parseInt(e.target.value));
-                if (p) selectProject(p);
+                if (p) {
+                  selectProject(p);
+                  setMobileMenuOpen(false);
+                }
               }}
               style={{
                 padding: 'var(--space-sm) var(--space-md)',
@@ -137,7 +176,7 @@ export default function Dashboard() {
               <button
                 className="btn-secondary btn-sm"
                 onClick={() => setShowNewProject(!showNewProject)}
-                style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}
                 title="Create New Project"
               >
                 +
@@ -145,12 +184,7 @@ export default function Dashboard() {
             )}
 
             {showNewProject && activeRole === 'dev' && (
-              <div style={{
-                position: 'absolute', top: '120%', left: '0',
-                background: 'var(--dev-surface)', padding: 'var(--space-lg)',
-                border: '1px solid var(--dev-border)', borderRadius: 'var(--radius-md)',
-                zIndex: 100, boxShadow: 'var(--shadow-md)', width: '280px'
-              }}>
+              <div className="new-project-popover">
                 <form onSubmit={handleCreateProject} style={{ display: 'flex', gap: 'var(--space-sm)', flexDirection: 'column' }}>
                   <label style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--dev-text-secondary)' }}>Create New Project</label>
                   <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
@@ -165,60 +199,64 @@ export default function Dashboard() {
               </div>
             )}
           </div>
-        </div>
 
-        <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)', flexWrap: 'wrap' }}>
-          {activeRole === 'dev' && activeProject && (
-            <button className="btn-secondary btn-sm" onClick={() => setShowManageTeam(true)}>
-              Manage Team
-            </button>
-          )}
-
-          {activeRole === 'dev' && (
-            <button className="btn-secondary btn-sm profile-header-btn" onClick={() => setShowProfileEditor(true)}>
-              <User size={14} /> My Profile
-            </button>
-          )}
-
-          {activeRole === 'dev' && (
-            <button className="btn-primary btn-sm" onClick={() => setShowPricing(true)} style={{ gap: 'var(--space-xs)' }}>
-              <Sparkles size={13} /> Upgrade Plan
-            </button>
-          )}
-
-          {isDemoMode && (
-            <>
-              <button
-                className="btn-secondary btn-sm"
-                onClick={handleSwitchDemoRole}
-                title={`Switch to ${activeRole === 'dev' ? 'Client' : 'Developer'} demo account`}
-              >
-                <ArrowLeftRight size={13} /> {activeRole === 'dev' ? 'Client View' : 'Dev View'}
+          <div className="header-right">
+            {activeRole === 'dev' && activeProject && (
+              <button className="btn-secondary btn-sm" onClick={() => { setMobileMenuOpen(false); setShowManageTeam(true); }}>
+                Manage Team
               </button>
-              <button
-                className="back-btn"
-                onClick={handleResetDemo}
-                title="Reset demo data"
-                aria-label="Reset demo data"
-              >
-                <RotateCcw size={14} />
+            )}
+
+            {activeRole === 'dev' && (
+              <button className="btn-secondary btn-sm profile-header-btn" onClick={() => { setMobileMenuOpen(false); setShowProfileEditor(true); }}>
+                <User size={14} /> My Profile
               </button>
-            </>
-          )}
+            )}
 
-          <span className="member-role" style={{
-            background: activeRole === 'dev' ? 'oklch(60% 0.16 250 / 0.1)' : 'oklch(60% 0.12 240 / 0.1)',
-            color: activeRole === 'dev' ? 'var(--color-brand)' : 'var(--color-info)',
-            padding: '2px 8px', borderRadius: 'var(--radius-sm)',
-            fontSize: 'var(--text-xs)', fontWeight: 600
-          }}>
-            {activeRole === 'dev' ? 'Developer' : 'Client'}
-          </span>
+            {activeRole === 'dev' && (
+              <button className="btn-primary btn-sm" onClick={() => { setMobileMenuOpen(false); setShowPricing(true); }} style={{ gap: 'var(--space-xs)' }}>
+                <Sparkles size={13} /> Upgrade Plan
+              </button>
+            )}
 
-          <span className="user-name" style={{ fontWeight: 500, fontSize: 'var(--text-sm)' }}>{user.name}</span>
-          <button className="back-btn" onClick={handleLogout}>
-            <LogOut size={14} /> Sign Out
-          </button>
+            {isDemoMode && (
+              <>
+                <button
+                  className="btn-secondary btn-sm"
+                  onClick={handleSwitchDemoRole}
+                  title={`Switch to ${activeRole === 'dev' ? 'Client' : 'Developer'} demo account`}
+                >
+                  <ArrowLeftRight size={13} /> {activeRole === 'dev' ? 'Client View' : 'Dev View'}
+                </button>
+                <button
+                  className="back-btn dash-reset-btn"
+                  onClick={handleResetDemo}
+                  title="Reset demo data"
+                  aria-label="Reset demo data"
+                >
+                  <RotateCcw size={14} />
+                  <span className="mobile-only-label">Reset Demo</span>
+                </button>
+              </>
+            )}
+
+            <div className="header-user-meta">
+              <span className="member-role" style={{
+                background: activeRole === 'dev' ? 'oklch(60% 0.16 250 / 0.1)' : 'oklch(60% 0.12 240 / 0.1)',
+                color: activeRole === 'dev' ? 'var(--color-brand)' : 'var(--color-info)',
+                padding: '2px 8px', borderRadius: 'var(--radius-sm)',
+                fontSize: 'var(--text-xs)', fontWeight: 600
+              }}>
+                {activeRole === 'dev' ? 'Developer' : 'Client'}
+              </span>
+
+              <span className="user-name" style={{ fontWeight: 500, fontSize: 'var(--text-sm)' }}>{user.name}</span>
+            </div>
+
+            <button className="back-btn dash-signout-btn" onClick={handleLogout}>
+              <LogOut size={14} /> Sign Out
+            </button>
+          </div>
         </div>
       </header>
 
