@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowRight, Code2, Users, Zap, CheckCircle2, LogIn, AlertCircle, Sparkles, BrainCircuit, Columns, Activity, Crown } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ArrowRight, Code2, Users, Zap, CheckCircle2, LogIn, AlertCircle, Sparkles, BrainCircuit, Columns, Activity, Crown, Menu, X } from 'lucide-react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAppContext } from './context/AppContext';
 import PricingModal from './components/PricingModal';
@@ -17,6 +17,26 @@ export default function Landing() {
   const [password, setPassword] = useState('');
   const [perspective, setPerspective] = useState('dev');
   const [showPricing, setShowPricing] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const handleClickOutside = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [mobileMenuOpen]);
 
   // If already logged in, go to dashboard
   if (user) {
@@ -53,7 +73,7 @@ export default function Landing() {
   return (
     <div className="landing-page" data-theme={perspective}>
       {/* Navigation */}
-      <nav className="landing-nav">
+      <nav className="landing-nav" ref={navRef}>
         <div className="nav-content container">
           <div className="logo">
             <img src={resolveAssetUrl('/logofinal.png')} alt="WhatDevSaid Logo" className="logo-icon" style={{ height: '48px', width: 'auto' }} />
@@ -63,11 +83,37 @@ export default function Landing() {
             <a href="#features">Features</a>
             <a href="#how-it-works">How it Works</a>
             <a href="#pricing" onClick={(e) => { e.preventDefault(); setShowPricing(true); }}>Pricing Plan</a>
-            <button className="btn-primary btn-sm" onClick={() => setShowLogin(true)}>
+            <button className="btn-primary btn-sm" onClick={() => { setMobileMenuOpen(false); setShowLogin(true); }}>
               <LogIn size={14} /> Sign In
+            </button>
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setMobileMenuOpen(prev => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="landing-mobile-menu"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
+        {mobileMenuOpen && (
+          <div id="landing-mobile-menu" className="mobile-nav-drawer">
+            <a href="#features" onClick={() => setMobileMenuOpen(false)}>Features</a>
+            <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How it Works</a>
+            <a
+              href="#pricing"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                setShowPricing(true);
+              }}
+            >
+              Pricing Plan
+            </a>
+          </div>
+        )}
       </nav>
 
       {/* Login / Register Modal */}
